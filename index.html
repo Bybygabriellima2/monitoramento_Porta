@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IoT Door Monitor</title>
+    <title>IoT Door Monitor - Sistema Avançado</title>
     <style>
         * {
             margin: 0;
@@ -25,247 +25,483 @@
 
         .container {
             background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            max-width: 400px;
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            max-width: 450px;
             width: 100%;
             text-align: center;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(-30px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
         }
 
         .logo {
-            font-size: 3em;
-            margin-bottom: 10px;
+            font-size: 4em;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
         }
 
         h1 {
-            font-size: 1.8em;
+            font-size: 2.2em;
             margin-bottom: 30px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+            background: linear-gradient(45deg, #fff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
-        .mode-selection {
+        .login-form {
             display: flex;
             flex-direction: column;
-            gap: 15px;
-            margin-bottom: 30px;
+            gap: 20px;
+            margin-bottom: 25px;
         }
 
-        .mode-btn {
-            padding: 15px 20px;
+        .form-group {
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1.1em;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .form-group select option {
+            background: #4a4a4a;
+            color: white;
+        }
+
+        .btn {
+            padding: 16px 30px;
             border: none;
             border-radius: 15px;
-            font-size: 1.1em;
+            font-size: 1.2em;
             font-weight: bold;
             cursor: pointer;
-            transition: all 0.3s ease;
-            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.4s ease;
+            margin: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #3498db, #2980b9);
             color: white;
-            border: 2px solid transparent;
         }
 
-        .mode-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-            background: rgba(255, 255, 255, 0.3);
+        .btn-sensor {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
         }
 
-        .sensor-mode {
-            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        .btn-receiver {
+            background: linear-gradient(45deg, #27ae60, #229954);
+            color: white;
         }
 
-        .receiver-mode {
-            background: linear-gradient(45deg, #4834d4, #686de0);
+        .btn-warning {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
         }
 
         .hidden {
             display: none;
         }
 
-        .sensor-panel, .receiver-panel {
-            animation: fadeIn 0.5s ease-in;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
         .status {
-            padding: 15px;
-            border-radius: 10px;
-            margin: 15px 0;
+            padding: 18px;
+            border-radius: 15px;
+            margin: 20px 0;
             font-weight: bold;
+            font-size: 1.1em;
+            border: 3px solid;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            animation: statusGlow 2s infinite;
+        }
+
+        @keyframes statusGlow {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+
+        .status.connected {
+            background: rgba(39, 174, 96, 0.2);
+            border-color: #27ae60;
+            color: #2ecc71;
         }
 
         .status.monitoring {
-            background: rgba(46, 204, 113, 0.3);
-            border: 2px solid #2ecc71;
+            background: rgba(52, 152, 219, 0.2);
+            border-color: #3498db;
+            color: #5dade2;
         }
 
         .status.alert {
             background: rgba(231, 76, 60, 0.3);
-            border: 2px solid #e74c3c;
-            animation: pulse 1s infinite;
+            border-color: #e74c3c;
+            color: #ec7063;
+            animation: alertPulse 1.5s infinite;
         }
 
         .status.waiting {
-            background: rgba(241, 196, 15, 0.3);
-            border: 2px solid #f1c40f;
+            background: rgba(241, 196, 15, 0.2);
+            border-color: #f1c40f;
+            color: #f4d03f;
         }
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
+        @keyframes alertPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+            50% { transform: scale(1.02); box-shadow: 0 0 20px 10px rgba(231, 76, 60, 0.1); }
+        }
+
+        .connection-info {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .connection-id {
+            font-family: 'Courier New', monospace;
+            font-size: 1.4em;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #5dade2;
+            margin: 10px 0;
+            text-shadow: 0 0 10px rgba(93, 173, 226, 0.3);
         }
 
         .sensor-data {
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 10px;
-            padding: 15px;
-            margin: 15px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
             text-align: left;
             font-family: 'Courier New', monospace;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
-        .btn {
-            padding: 12px 25px;
-            border: none;
-            border-radius: 10px;
-            background: linear-gradient(45deg, #f39c12, #e67e22);
-            color: white;
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .data-label {
+            color: rgba(255, 255, 255, 0.8);
             font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin: 10px 5px;
         }
 
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-        }
-
-        .btn.danger {
-            background: linear-gradient(45deg, #e74c3c, #c0392b);
-        }
-
-        .btn.success {
-            background: linear-gradient(45deg, #27ae60, #16a085);
-        }
-
-        .photo-preview {
-            max-width: 100%;
-            border-radius: 10px;
-            margin: 15px 0;
-            border: 3px solid rgba(255, 255, 255, 0.3);
+        .data-value {
+            color: #5dade2;
+            font-weight: bold;
         }
 
         .event-log {
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 10px;
-            padding: 15px;
-            margin: 15px 0;
-            max-height: 300px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            max-height: 400px;
             overflow-y: auto;
             text-align: left;
+            border: 2px solid rgba(255, 255, 255, 0.2);
         }
 
         .event-item {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 10px;
-            margin: 5px 0;
-            border-radius: 5px;
-            border-left: 4px solid #3498db;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 12px;
+            border-left: 5px solid #3498db;
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .event-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
         }
 
         .event-item.alert {
             border-left-color: #e74c3c;
-            background: rgba(231, 76, 60, 0.1);
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.2), rgba(231, 76, 60, 0.1));
+            animation: newEvent 0.6s ease-out;
+        }
+
+        @keyframes newEvent {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-20px) scale(0.9); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+
+        .photo-preview {
+            max-width: 100%;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .photo-preview:hover {
+            transform: scale(1.05);
         }
 
         .back-btn {
             position: absolute;
-            top: 20px;
-            left: 20px;
-            background: rgba(0, 0, 0, 0.3);
+            top: 25px;
+            left: 25px;
+            background: rgba(0, 0, 0, 0.5);
             border: none;
             color: white;
-            padding: 10px 15px;
+            padding: 12px 18px;
             border-radius: 50px;
             cursor: pointer;
-            font-size: 1.2em;
+            font-size: 1.4em;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
         }
 
-        .connection-id {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 10px;
-            border-radius: 10px;
-            margin: 10px 0;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            letter-spacing: 2px;
+        .back-btn:hover {
+            background: rgba(0, 0, 0, 0.7);
+            transform: scale(1.1);
         }
 
         .sensitivity-control {
-            margin: 15px 0;
+            margin: 20px 0;
+            text-align: left;
         }
 
         .sensitivity-control label {
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 10px;
             font-weight: bold;
+            color: rgba(255, 255, 255, 0.9);
         }
 
-        .sensitivity-control input {
+        .sensitivity-control input[type="range"] {
             width: 100%;
-            margin: 5px 0;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            margin: 10px 0;
+        }
+
+        .sensitivity-control input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+        }
+
+        .connected-devices {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .device-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .device-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .device-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #27ae60;
+            box-shadow: 0 0 10px rgba(39, 174, 96, 0.5);
+            animation: statusBlink 2s infinite;
+        }
+
+        @keyframes statusBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
         }
 
         #video {
             width: 100%;
-            border-radius: 10px;
-            margin: 10px 0;
+            border-radius: 15px;
+            margin: 15px 0;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #5dade2;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.8);
         }
     </style>
 </head>
 <body>
-    <button class="back-btn hidden" onclick="goBack()">←</button>
+    <button class="back-btn hidden" onclick="logout()">←</button>
     
     <div class="container">
-        <!-- Seleção de Modo -->
-        <div id="modeSelection">
-            <div class="logo">🚪</div>
-            <h1>Sistema IoT de Monitoramento</h1>
-            <div class="mode-selection">
-                <button class="mode-btn sensor-mode" onclick="selectMode('sensor')">
-                    📱 Modo Sensor
-                    <br><small>Este dispositivo será o sensor da porta</small>
-                </button>
-                <button class="mode-btn receiver-mode" onclick="selectMode('receiver')">
-                    📊 Modo Recebedor
-                    <br><small>Este dispositivo receberá os alertas</small>
-                </button>
-            </div>
+        <!-- Tela de Login -->
+        <div id="loginScreen">
+            <div class="logo">🏠</div>
+            <h1>Sistema IoT Segurança</h1>
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="username">Nome do Usuário:</label>
+                    <input type="text" id="username" name="username" placeholder="Digite seu nome" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sessionCode">Código da Sessão:</label>
+                    <input type="text" id="sessionCode" name="sessionCode" placeholder="Digite ou crie um código" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="deviceType">Tipo de Dispositivo:</label>
+                    <select id="deviceType" name="deviceType" required>
+                        <option value="">Selecione o tipo</option>
+                        <option value="sensor">📱 Sensor (Porta)</option>
+                        <option value="receiver">📊 Receptor (Monitor)</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">🔐 Entrar no Sistema</button>
+            </form>
         </div>
 
         <!-- Painel do Sensor -->
-        <div id="sensorPanel" class="sensor-panel hidden">
-            <h1>🔍 Modo Sensor Ativo</h1>
+        <div id="sensorPanel" class="hidden">
+            <h1>🔍 Sensor Ativo</h1>
             <div id="sensorStatus" class="status waiting">
-                Aguardando permissões...
+                Conectando ao sistema...
             </div>
             
-            <div class="connection-id">
-                ID: <span id="sensorId"></span>
+            <div class="connection-info">
+                <div><strong>Usuário:</strong> <span id="sensorUser"></span></div>
+                <div><strong>Sessão:</strong> <span class="connection-id" id="sensorSession"></span></div>
+                <div><strong>Device ID:</strong> <span class="connection-id" id="sensorDeviceId"></span></div>
             </div>
 
             <div class="sensitivity-control">
-                <label for="sensitivity">Sensibilidade do Movimento:</label>
+                <label for="sensitivity">Sensibilidade do Movimento: <span id="sensitivityValue">15</span></label>
                 <input type="range" id="sensitivity" min="5" max="30" value="15" onchange="updateSensitivity(this.value)">
-                <span id="sensitivityValue">15</span>
             </div>
 
             <video id="video" autoplay muted style="display: none;"></video>
@@ -273,73 +509,365 @@
             <img id="photoPreview" class="photo-preview" style="display: none;">
 
             <div class="sensor-data" id="sensorData">
-                <div><strong>Acelerômetro:</strong></div>
-                <div>X: <span id="accelX">0</span></div>
-                <div>Y: <span id="accelY">0</span></div>
-                <div>Z: <span id="accelZ">0</span></div>
-                <br>
-                <div><strong>Giroscópio:</strong></div>
-                <div>X: <span id="gyroX">0</span></div>
-                <div>Y: <span id="gyroY">0</span></div>
-                <div>Z: <span id="gyroZ">0</span></div>
+                <div class="data-row">
+                    <span class="data-label">Aceleração X:</span>
+                    <span class="data-value" id="accelX">0.00</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Aceleração Y:</span>
+                    <span class="data-value" id="accelY">0.00</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Aceleração Z:</span>
+                    <span class="data-value" id="accelZ">0.00</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Giroscópio X:</span>
+                    <span class="data-value" id="gyroX">0.00</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Giroscópio Y:</span>
+                    <span class="data-value" id="gyroY">0.00</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Giroscópio Z:</span>
+                    <span class="data-value" id="gyroZ">0.00</span>
+                </div>
             </div>
 
-            <button class="btn danger" onclick="stopMonitoring()">Parar Monitoramento</button>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="alertsCount">0</div>
+                    <div class="stat-label">Alertas Hoje</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="uptimeHours">0</div>
+                    <div class="stat-label">Horas Ativo</div>
+                </div>
+            </div>
+
+            <button class="btn btn-danger" onclick="stopMonitoring()">⏹ Parar Monitoramento</button>
+            <button class="btn btn-warning" onclick="testAlert()">⚠️ Testar Alerta</button>
         </div>
 
-        <!-- Painel do Recebedor -->
-        <div id="receiverPanel" class="receiver-panel hidden">
-            <h1>📊 Modo Recebedor</h1>
+        <!-- Painel do Receptor -->
+        <div id="receiverPanel" class="hidden">
+            <h1>📊 Central de Monitoramento</h1>
             <div id="receiverStatus" class="status waiting">
                 Aguardando conexões...
             </div>
             
-            <div class="connection-id">
-                ID: <span id="receiverId"></span>
+            <div class="connection-info">
+                <div><strong>Usuário:</strong> <span id="receiverUser"></span></div>
+                <div><strong>Sessão:</strong> <span class="connection-id" id="receiverSession"></span></div>
+                <div><strong>Receptor ID:</strong> <span class="connection-id" id="receiverDeviceId"></span></div>
+            </div>
+
+            <div class="connected-devices" id="connectedDevices">
+                <h3>📱 Sensores Conectados:</h3>
+                <div id="devicesList">
+                    <div style="text-align: center; color: rgba(255, 255, 255, 0.6); padding: 20px;">
+                        Nenhum sensor conectado ainda...
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalAlerts">0</div>
+                    <div class="stat-label">Total de Alertas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="connectedSensors">0</div>
+                    <div class="stat-label">Sensores Ativos</div>
+                </div>
             </div>
 
             <div class="event-log" id="eventLog">
-                <div class="event-item">Sistema iniciado - Aguardando sensores...</div>
+                <div class="event-item">
+                    <strong>Sistema Iniciado</strong><br>
+                    <small>Aguardando conexão de sensores...</small>
+                </div>
             </div>
 
-            <button class="btn success" onclick="clearLog()">Limpar Histórico</button>
+            <button class="btn btn-warning" onclick="clearLog()">🗑 Limpar Histórico</button>
         </div>
     </div>
 
     <script>
-        // Variáveis globais
-        let currentMode = null;
+        // Variáveis globais do sistema
+        let currentSession = null;
+        let currentUser = null;
+        let currentDeviceType = null;
+        let currentDeviceId = null;
         let isMonitoring = false;
-        let deviceMotion = null;
-        let lastMovement = 0;
-        let movementThreshold = 15;
-        let sessionId = Math.random().toString(36).substring(2, 8).toUpperCase();
         let mediaStream = null;
-        let events = [];
+        let movementThreshold = 15;
+        let alertsToday = 0;
+        let startTime = Date.now();
+        let lastMovement = 0;
+        let connectedDevicesCount = 0;
+        let totalAlertsCount = 0;
 
-        // Função para gerar ID único
-        function generateId() {
-            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        // Sistema de comunicação simulado
+        class DeviceManager {
+            constructor() {
+                this.sessions = new Map();
+                this.init();
+            }
+
+            init() {
+                // Simular comunicação entre dispositivos
+                setInterval(() => {
+                    this.syncDevices();
+                }, 1000);
+            }
+
+            registerDevice(sessionCode, deviceId, deviceType, username) {
+                if (!this.sessions.has(sessionCode)) {
+                    this.sessions.set(sessionCode, {
+                        sensors: new Map(),
+                        receivers: new Map(),
+                        events: []
+                    });
+                }
+
+                const session = this.sessions.get(sessionCode);
+                const deviceInfo = {
+                    id: deviceId,
+                    type: deviceType,
+                    username: username,
+                    lastSeen: Date.now(),
+                    status: 'connected'
+                };
+
+                if (deviceType === 'sensor') {
+                    session.sensors.set(deviceId, deviceInfo);
+                } else {
+                    session.receivers.set(deviceId, deviceInfo);
+                }
+
+                this.saveToStorage();
+                return true;
+            }
+
+            sendAlert(sessionCode, sensorId, alertData) {
+                if (!this.sessions.has(sessionCode)) return false;
+
+                const session = this.sessions.get(sessionCode);
+                const event = {
+                    id: this.generateId(),
+                    timestamp: new Date(),
+                    sensorId: sensorId,
+                    type: 'door_opened',
+                    data: alertData
+                };
+
+                session.events.push(event);
+                this.saveToStorage();
+
+                // Notificar receptores da mesma sessão
+                this.notifyReceivers(sessionCode, event);
+                return true;
+            }
+
+            getConnectedDevices(sessionCode) {
+                if (!this.sessions.has(sessionCode)) return { sensors: [], receivers: [] };
+
+                const session = this.sessions.get(sessionCode);
+                return {
+                    sensors: Array.from(session.sensors.values()),
+                    receivers: Array.from(session.receivers.values())
+                };
+            }
+
+            getEvents(sessionCode, limit = 50) {
+                if (!this.sessions.has(sessionCode)) return [];
+                
+                const session = this.sessions.get(sessionCode);
+                return session.events
+                    .sort((a, b) => b.timestamp - a.timestamp)
+                    .slice(0, limit);
+            }
+
+            syncDevices() {
+                // Atualizar UI baseado no estado atual
+                if (currentSession && currentDeviceType === 'receiver') {
+                    this.updateReceiverUI();
+                }
+                
+                if (currentSession && currentDeviceType === 'sensor') {
+                    this.updateSensorUI();
+                }
+            }
+
+            updateReceiverUI() {
+                const devices = this.getConnectedDevices(currentSession);
+                const devicesList = document.getElementById('devicesList');
+                
+                if (devices.sensors.length === 0) {
+                    devicesList.innerHTML = '<div style="text-align: center; color: rgba(255, 255, 255, 0.6); padding: 20px;">Nenhum sensor conectado ainda...</div>';
+                } else {
+                    devicesList.innerHTML = devices.sensors.map(sensor => `
+                        <div class="device-item">
+                            <div>
+                                <strong>📱 ${sensor.username}</strong><br>
+                                <small>ID: ${sensor.id}</small>
+                            </div>
+                            <div class="device-status"></div>
+                        </div>
+                    `).join('');
+                }
+
+                document.getElementById('connectedSensors').textContent = devices.sensors.length;
+                connectedDevicesCount = devices.sensors.length;
+
+                if (devices.sensors.length > 0) {
+                    document.getElementById('receiverStatus').textContent = `Sistema ativo - ${devices.sensors.length} sensor(es) conectado(s)`;
+                    document.getElementById('receiverStatus').className = 'status connected';
+                }
+
+                // Verificar novos eventos
+                this.checkNewEvents();
+            }
+
+            updateSensorUI() {
+                const devices = this.getConnectedDevices(currentSession);
+                if (devices.receivers.length > 0) {
+                    document.getElementById('sensorStatus').textContent = `Conectado - ${devices.receivers.length} receptor(es) ativo(s)`;
+                    document.getElementById('sensorStatus').className = 'status connected';
+                }
+            }
+
+            checkNewEvents() {
+                const events = this.getEvents(currentSession, 10);
+                const eventLog = document.getElementById('eventLog');
+                
+                events.forEach(event => {
+                    if (!document.querySelector(`[data-event-id="${event.id}"]`)) {
+                        this.displayEvent(event);
+                    }
+                });
+            }
+
+            displayEvent(event) {
+                const eventLog = document.getElementById('eventLog');
+                const eventItem = document.createElement('div');
+                eventItem.className = 'event-item alert';
+                eventItem.setAttribute('data-event-id', event.id);
+                
+                let eventHtml = `
+                    <strong>🚨 ALERTA DE SEGURANÇA</strong><br>
+                    <strong>Horário:</strong> ${event.timestamp.toLocaleString('pt-BR')}<br>
+                    <strong>Sensor:</strong> ${event.sensorId}<br>
+                    <strong>Evento:</strong> Porta Aberta Detectada
+                `;
+                
+                if (event.data && event.data.photo) {
+                    eventHtml += `<br><img src="${event.data.photo}" style="max-width: 100%; margin-top: 10px; border-radius: 8px;">`;
+                }
+                
+                eventItem.innerHTML = eventHtml;
+                eventLog.insertBefore(eventItem, eventLog.firstChild);
+
+                // Atualizar contadores
+                totalAlertsCount++;
+                document.getElementById('totalAlerts').textContent = totalAlertsCount;
+
+                // Mostrar alerta visual
+                this.showAlert();
+            }
+
+            showAlert() {
+                const status = document.getElementById('receiverStatus');
+                status.textContent = '🚨 ALERTA: Movimento detectado na porta!';
+                status.className = 'status alert';
+
+                setTimeout(() => {
+                    const devices = this.getConnectedDevices(currentSession);
+                    status.textContent = `Sistema ativo - ${devices.sensors.length} sensor(es) conectado(s)`;
+                    status.className = 'status connected';
+                }, 5000);
+            }
+
+            notifyReceivers(sessionCode, event) {
+                // Lógica para notificar receptores
+                console.log('Notificando receptores:', event);
+            }
+
+            saveToStorage() {
+                const data = {};
+                for (let [key, value] of this.sessions) {
+                    data[key] = {
+                        sensors: Object.fromEntries(value.sensors),
+                        receivers: Object.fromEntries(value.receivers),
+                        events: value.events
+                    };
+                }
+                window.sessionData = data;
+            }
+
+            loadFromStorage() {
+                if (window.sessionData) {
+                    for (let [key, value] of Object.entries(window.sessionData)) {
+                        this.sessions.set(key, {
+                            sensors: new Map(Object.entries(value.sensors)),
+                            receivers: new Map(Object.entries(value.receivers)),
+                            events: value.events.map(e => ({...e, timestamp: new Date(e.timestamp)}))
+                        });
+                    }
+                }
+            }
+
+            generateId() {
+                return Math.random().toString(36).substring(2, 8).toUpperCase();
+            }
         }
 
-        // Função para selecionar modo
-        function selectMode(mode) {
-            currentMode = mode;
-            document.getElementById('modeSelection').classList.add('hidden');
-            document.querySelector('.back-btn').classList.remove('hidden');
+        // Instanciar gerenciador de dispositivos
+        const deviceManager = new DeviceManager();
+
+        // Função de login
+        function handleLogin(event) {
+            event.preventDefault();
             
-            if (mode === 'sensor') {
+            const username = document.getElementById('username').value.trim();
+            const sessionCode = document.getElementById('sessionCode').value.trim().toUpperCase();
+            const deviceType = document.getElementById('deviceType').value;
+
+            if (!username || !sessionCode || !deviceType) {
+                alert('Por favor, preencha todos os campos!');
+                return;
+            }
+
+            // Configurar sessão
+            currentUser = username;
+            currentSession = sessionCode;
+            currentDeviceType = deviceType;
+            currentDeviceId = deviceManager.generateId();
+
+            // Registrar dispositivo
+            deviceManager.registerDevice(sessionCode, currentDeviceId, deviceType, username);
+
+            // Mostrar painel apropriado
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.querySelector('.back-btn').classList.remove('hidden');
+
+            if (deviceType === 'sensor') {
                 initSensorMode();
             } else {
                 initReceiverMode();
             }
         }
 
-        // Função para voltar
-        function goBack() {
-            currentMode = null;
+        // Logout
+        function logout() {
+            currentUser = null;
+            currentSession = null;
+            currentDeviceType = null;
+            currentDeviceId = null;
             isMonitoring = false;
-            
+
             if (mediaStream) {
                 mediaStream.getTracks().forEach(track => track.stop());
                 mediaStream = null;
@@ -347,17 +875,18 @@
 
             document.getElementById('sensorPanel').classList.add('hidden');
             document.getElementById('receiverPanel').classList.add('hidden');
-            document.getElementById('modeSelection').classList.remove('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
             document.querySelector('.back-btn').classList.add('hidden');
         }
 
         // Inicializar modo sensor
         async function initSensorMode() {
             document.getElementById('sensorPanel').classList.remove('hidden');
-            document.getElementById('sensorId').textContent = sessionId;
-            
+            document.getElementById('sensorUser').textContent = currentUser;
+            document.getElementById('sensorSession').textContent = currentSession;
+            document.getElementById('sensorDeviceId').textContent = currentDeviceId;
+
             try {
-                // Solicitar permissões
                 await requestPermissions();
                 startSensorMonitoring();
             } catch (error) {
@@ -365,9 +894,19 @@
             }
         }
 
-        // Solicitar permissões
+        // Inicializar modo receptor
+        function initReceiverMode() {
+            document.getElementById('receiverPanel').classList.remove('hidden');
+            document.getElementById('receiverUser').textContent = currentUser;
+            document.getElementById('receiverSession').textContent = currentSession;
+            document.getElementById('receiverDeviceId').textContent = currentDeviceId;
+            
+            updateReceiverStatus('Sistema ativo - Aguardando sensores', 'monitoring');
+            startReceiving();
+        }
+
+        // Solicitar permissões para câmera e sensores
         async function requestPermissions() {
-            // Permissão para câmera
             try {
                 mediaStream = await navigator.mediaDevices.getUserMedia({ 
                     video: { facingMode: 'environment' }, 
@@ -376,15 +915,15 @@
                 document.getElementById('video').srcObject = mediaStream;
                 updateSensorStatus('Câmera autorizada ✓', 'monitoring');
             } catch (error) {
-                updateSensorStatus('Erro na câmera: ' + error.message, 'alert');
-                throw error;
+                console.log('Câmera não disponível, usando modo simulado');
+                updateSensorStatus('Modo simulado ativo', 'monitoring');
             }
 
             // Permissão para sensores de movimento
             if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
                 const permission = await DeviceMotionEvent.requestPermission();
                 if (permission !== 'granted') {
-                    throw new Error('Permissão de movimento negada');
+                    console.log('Permissão de movimento negada, usando simulação');
                 }
             }
         }
@@ -392,15 +931,16 @@
         // Iniciar monitoramento dos sensores
         function startSensorMonitoring() {
             isMonitoring = true;
-            updateSensorStatus('Monitorando porta... 👀', 'monitoring');
+            updateSensorStatus('🔍 Monitorando porta...', 'monitoring');
 
-            // Listener para movimento
+            // Listener para movimento real
             window.addEventListener('devicemotion', handleDeviceMotion);
 
-            // Simular dados para dispositivos que não têm sensores
-            if (!window.DeviceMotionEvent) {
-                simulateSensorData();
-            }
+            // Simular dados para dispositivos sem sensores
+            simulateSensorData();
+
+            // Atualizar tempo ativo
+            updateUptime();
         }
 
         // Manipular dados de movimento
@@ -411,82 +951,86 @@
             const gyro = event.rotationRate;
 
             if (accel) {
-                document.getElementById('accelX').textContent = accel.x ? accel.x.toFixed(2) : '0';
-                document.getElementById('accelY').textContent = accel.y ? accel.y.toFixed(2) : '0';
-                document.getElementById('accelZ').textContent = accel.z ? accel.z.toFixed(2) : '0';
-            }
+                document.getElementById('accelX').textContent = accel.x ? accel.x.toFixed(2) : '0.00';
+                document.getElementById('accelY').textContent = accel.y ? accel.y.toFixed(2) : '0.00';
+                document.getElementById('accelZ').textContent = accel.z ? accel.z.toFixed(2) : '0.00';
 
-            if (gyro) {
-                document.getElementById('gyroX').textContent = gyro.alpha ? gyro.alpha.toFixed(2) : '0';
-                document.getElementById('gyroY').textContent = gyro.beta ? gyro.beta.toFixed(2) : '0';
-                document.getElementById('gyroZ').textContent = gyro.gamma ? gyro.gamma.toFixed(2) : '0';
-            }
-
-            // Detectar movimento significativo
-            if (accel) {
-                const totalAccel = Math.abs(accel.x) + Math.abs(accel.y) + Math.abs(accel.z);
+                const totalAccel = Math.abs(accel.x || 0) + Math.abs(accel.y || 0) + Math.abs(accel.z || 0);
                 if (totalAccel > movementThreshold) {
                     const now = Date.now();
-                    if (now - lastMovement > 2000) { // Evitar múltiplos disparos
+                    if (now - lastMovement > 3000) {
                         lastMovement = now;
                         detectDoorOpening();
                     }
                 }
             }
+
+            if (gyro) {
+                document.getElementById('gyroX').textContent = gyro.alpha ? gyro.alpha.toFixed(2) : '0.00';
+                document.getElementById('gyroY').textContent = gyro.beta ? gyro.beta.toFixed(2) : '0.00';
+                document.getElementById('gyroZ').textContent = gyro.gamma ? gyro.gamma.toFixed(2) : '0.00';
+            }
         }
 
-        // Simular dados do sensor para teste
+        // Simular dados do sensor
         function simulateSensorData() {
-            if (!isMonitoring) return;
-
             setInterval(() => {
                 if (!isMonitoring) return;
 
-                // Gerar dados aleatórios
+                // Gerar dados realistas
                 const baseAccel = 9.8;
-                const accelX = (Math.random() - 0.5) * 2;
-                const accelY = (Math.random() - 0.5) * 2;
+                const accelX = (Math.random() - 0.5) * 3;
+                const accelY = (Math.random() - 0.5) * 3;
                 const accelZ = baseAccel + (Math.random() - 0.5) * 2;
 
                 document.getElementById('accelX').textContent = accelX.toFixed(2);
                 document.getElementById('accelY').textContent = accelY.toFixed(2);
                 document.getElementById('accelZ').textContent = accelZ.toFixed(2);
 
-                const gyroX = (Math.random() - 0.5) * 10;
-                const gyroY = (Math.random() - 0.5) * 10;
-                const gyroZ = (Math.random() - 0.5) * 10;
+                const gyroX = (Math.random() - 0.5) * 15;
+                const gyroY = (Math.random() - 0.5) * 15;
+                const gyroZ = (Math.random() - 0.5) * 15;
 
                 document.getElementById('gyroX').textContent = gyroX.toFixed(2);
                 document.getElementById('gyroY').textContent = gyroY.toFixed(2);
                 document.getElementById('gyroZ').textContent = gyroZ.toFixed(2);
-
-                // Simular abertura de porta ocasionalmente
-                if (Math.random() < 0.02) { // 2% de chance
-                    detectDoorOpening();
-                }
-            }, 100);
+            }, 150);
         }
 
         // Detectar abertura da porta
         function detectDoorOpening() {
-            updateSensorStatus('🚨 PORTA ABERTA DETECTADA!', 'alert');
+            updateSensorStatus('🚨 MOVIMENTO DETECTADO!', 'alert');
             
             // Capturar foto
-            capturePhoto();
+            const photo = capturePhoto();
             
-            // Criar evento
-            const event = {
-                timestamp: new Date().toLocaleString('pt-BR'),
-                type: 'door_opened',
-                sensorId: sessionId,
-                photo: null
+            // Criar dados do alerta
+            const alertData = {
+                photo: photo,
+                sensorData: {
+                    accelX: document.getElementById('accelX').textContent,
+                    accelY: document.getElementById('accelY').textContent,
+                    accelZ: document.getElementById('accelZ').textContent,
+                    gyroX: document.getElementById('gyroX').textContent,
+                    gyroY: document.getElementById('gyroY').textContent,
+                    gyroZ: document.getElementById('gyroZ').textContent
+                },
+                sensitivity: movementThreshold
             };
 
-            // Simular envio para recebedor
+            // Enviar alerta
+            deviceManager.sendAlert(currentSession, currentDeviceId, alertData);
+
+            // Atualizar contadores
+            alertsToday++;
+            document.getElementById('alertsCount').textContent = alertsToday;
+
+            // Restaurar status após alguns segundos
             setTimeout(() => {
-                sendToReceiver(event);
-                updateSensorStatus('Monitorando porta... 👀', 'monitoring');
-            }, 3000);
+                if (isMonitoring) {
+                    updateSensorStatus('🔍 Monitorando porta...', 'monitoring');
+                }
+            }, 4000);
         }
 
         // Capturar foto
@@ -501,25 +1045,45 @@
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(video, 0, 0);
                 
-                const dataURL = canvas.toDataURL('image/jpeg', 0.8);
+                const dataURL = canvas.toDataURL('image/jpeg', 0.7);
                 preview.src = dataURL;
                 preview.style.display = 'block';
                 
                 return dataURL;
             } else {
-                // Gerar imagem placeholder
-                canvas.width = 320;
-                canvas.height = 240;
+                // Gerar imagem placeholder mais elaborada
+                canvas.width = 400;
+                canvas.height = 300;
                 const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#333';
-                ctx.fillRect(0, 0, 320, 240);
-                ctx.fillStyle = '#fff';
-                ctx.font = '16px Arial';
-                ctx.textAlign = 'center';
-                ctx.fillText('Foto capturada', 160, 120);
-                ctx.fillText(new Date().toLocaleString('pt-BR'), 160, 140);
                 
-                const dataURL = canvas.toDataURL('image/jpeg', 0.8);
+                // Fundo gradiente
+                const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+                gradient.addColorStop(0, '#2c3e50');
+                gradient.addColorStop(1, '#34495e');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, 400, 300);
+                
+                // Simular porta
+                ctx.fillStyle = '#8b4513';
+                ctx.fillRect(150, 50, 100, 200);
+                ctx.fillStyle = '#654321';
+                ctx.fillRect(155, 55, 90, 190);
+                
+                // Maçaneta
+                ctx.fillStyle = '#ffd700';
+                ctx.beginPath();
+                ctx.arc(220, 150, 8, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Texto
+                ctx.fillStyle = '#ecf0f1';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('FOTO CAPTURADA', 200, 280);
+                ctx.font = '12px Arial';
+                ctx.fillText(new Date().toLocaleString('pt-BR'), 200, 295);
+                
+                const dataURL = canvas.toDataURL('image/jpeg', 0.7);
                 preview.src = dataURL;
                 preview.style.display = 'block';
                 
@@ -527,117 +1091,79 @@
             }
         }
 
-        // Enviar dados para recebedor (simulado com localStorage)
-        function sendToReceiver(event) {
-            event.photo = capturePhoto();
-            
-            // Salvar no localStorage para simular comunicação
-            let receiverEvents = JSON.parse(localStorage.getItem('receiverEvents') || '[]');
-            receiverEvents.push(event);
-            localStorage.setItem('receiverEvents', JSON.stringify(receiverEvents));
-            
-            console.log('Evento enviado:', event);
+        // Atualizar tempo ativo
+        function updateUptime() {
+            setInterval(() => {
+                if (isMonitoring) {
+                    const hours = Math.floor((Date.now() - startTime) / (1000 * 60 * 60));
+                    document.getElementById('uptimeHours').textContent = hours;
+                }
+            }, 60000); // Atualizar a cada minuto
         }
 
-        // Atualizar status do sensor
+        // Iniciar modo receptor
+        function startReceiving() {
+            // O deviceManager já cuida da sincronização
+            console.log('Modo receptor iniciado');
+        }
+
+        // Funções de controle
+        function updateSensitivity(value) {
+            movementThreshold = parseFloat(value);
+            document.getElementById('sensitivityValue').textContent = value;
+        }
+
+        function stopMonitoring() {
+            isMonitoring = false;
+            window.removeEventListener('devicemotion', handleDeviceMotion);
+            updateSensorStatus('⏸ Monitoramento pausado', 'waiting');
+            
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+                document.getElementById('video').style.display = 'none';
+            }
+        }
+
+        function testAlert() {
+            if (currentDeviceType === 'sensor' && isMonitoring) {
+                detectDoorOpening();
+            }
+        }
+
+        function clearLog() {
+            document.getElementById('eventLog').innerHTML = `
+                <div class="event-item">
+                    <strong>Log Limpo</strong><br>
+                    <small>Sistema ativo - Aguardando eventos...</small>
+                </div>
+            `;
+            totalAlertsCount = 0;
+            document.getElementById('totalAlerts').textContent = '0';
+        }
+
+        // Funções de atualização de status
         function updateSensorStatus(message, type) {
             const status = document.getElementById('sensorStatus');
             status.textContent = message;
             status.className = `status ${type}`;
         }
 
-        // Atualizar sensibilidade
-        function updateSensitivity(value) {
-            movementThreshold = parseFloat(value);
-            document.getElementById('sensitivityValue').textContent = value;
-        }
-
-        // Parar monitoramento
-        function stopMonitoring() {
-            isMonitoring = false;
-            window.removeEventListener('devicemotion', handleDeviceMotion);
-            updateSensorStatus('Monitoramento pausado', 'waiting');
-            
-            if (mediaStream) {
-                mediaStream.getTracks().forEach(track => track.stop());
-                mediaStream = null;
-            }
-        }
-
-        // Inicializar modo recebedor
-        function initReceiverMode() {
-            document.getElementById('receiverPanel').classList.remove('hidden');
-            document.getElementById('receiverId').textContent = generateId();
-            
-            updateReceiverStatus('Sistema ativo - Aguardando eventos', 'monitoring');
-            startReceiving();
-        }
-
-        // Iniciar recebimento de dados
-        function startReceiving() {
-            // Verificar eventos a cada segundo
-            setInterval(() => {
-                checkForEvents();
-            }, 1000);
-        }
-
-        // Verificar novos eventos
-        function checkForEvents() {
-            const receiverEvents = JSON.parse(localStorage.getItem('receiverEvents') || '[]');
-            
-            receiverEvents.forEach((event, index) => {
-                if (!events.find(e => e.timestamp === event.timestamp && e.sensorId === event.sensorId)) {
-                    events.push(event);
-                    displayEvent(event);
-                    
-                    if (event.type === 'door_opened') {
-                        updateReceiverStatus('🚨 ALERTA: Porta aberta detectada!', 'alert');
-                        setTimeout(() => {
-                            updateReceiverStatus('Sistema ativo - Monitorando', 'monitoring');
-                        }, 5000);
-                    }
-                }
-            });
-        }
-
-        // Exibir evento no log
-        function displayEvent(event) {
-            const eventLog = document.getElementById('eventLog');
-            const eventItem = document.createElement('div');
-            eventItem.className = event.type === 'door_opened' ? 'event-item alert' : 'event-item';
-            
-            let eventHtml = `
-                <strong>${event.timestamp}</strong><br>
-                <strong>Sensor:</strong> ${event.sensorId}<br>
-                <strong>Evento:</strong> ${event.type === 'door_opened' ? 'Porta Aberta' : 'Sistema'}
-            `;
-            
-            if (event.photo) {
-                eventHtml += `<br><img src="${event.photo}" style="max-width: 100%; margin-top: 10px; border-radius: 5px;">`;
-            }
-            
-            eventItem.innerHTML = eventHtml;
-            eventLog.insertBefore(eventItem, eventLog.firstChild);
-        }
-
-        // Atualizar status do recebedor
         function updateReceiverStatus(message, type) {
             const status = document.getElementById('receiverStatus');
             status.textContent = message;
             status.className = `status ${type}`;
         }
 
-        // Limpar log de eventos
-        function clearLog() {
-            document.getElementById('eventLog').innerHTML = '<div class="event-item">Log limpo - Sistema ativo</div>';
-            events = [];
-            localStorage.removeItem('receiverEvents');
-        }
-
         // Inicialização
         document.addEventListener('DOMContentLoaded', function() {
-            // Limpar dados antigos
-            localStorage.removeItem('receiverEvents');
+            deviceManager.loadFromStorage();
+            console.log('Sistema IoT de Monitoramento iniciado');
+        });
+
+        // Salvar dados antes de sair
+        window.addEventListener('beforeunload', function() {
+            deviceManager.saveToStorage();
         });
     </script>
 </body>
